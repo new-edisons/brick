@@ -186,11 +186,19 @@ class QuerySupabaseTransformer<_Model extends SupabaseModel> {
     final queryKey = (leadingAssociations != null ? '${leadingAssociations.join('.')}.' : '') +
         definition.columnName;
 
+    // Format the query value, handling null specially
+    String queryValue;
+    if (condition.value == null) {
+      queryValue = condition.compare == Compare.notEqual ? 'not.is.null' : 'is.null';
+    } else if (condition.compare == Compare.inIterable && condition.value is Iterable) {
+      queryValue = 'in.(${(condition.value as Iterable).join(',')})';
+    } else {
+      queryValue = '${_compareToSearchParam(condition.compare)}.${condition.value}';
+    }
+
     return [
       {
-        queryKey: condition.compare == Compare.inIterable && condition.value is Iterable
-            ? 'in.(${(condition.value as Iterable).join(',')})'
-            : '${_compareToSearchParam(condition.compare)}.${condition.value}',
+        queryKey: queryValue,
       },
       ...associationConditions,
     ];

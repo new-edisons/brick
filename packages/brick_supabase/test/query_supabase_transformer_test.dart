@@ -125,6 +125,34 @@ void main() {
           expect(select.query, 'select=id,name,custom_age&name=neq.Jens');
         });
 
+        test('null value with exact comparison (is.null)', () {
+          const query = Query(
+            where: [Where('name', value: null, compare: Compare.exact)],
+          );
+          final select = _buildTransformer<Demo>(query)
+              .select(_supabaseClient.from(DemoAdapter().supabaseTableName));
+
+          expect(select.query, 'select=id,name,custom_age&name=is.null');
+        });
+
+        test('null value with notEqual comparison (not.is.null)', () {
+          const query = Query(
+            where: [Where('name', value: null, compare: Compare.notEqual)],
+          );
+          final select = _buildTransformer<Demo>(query)
+              .select(_supabaseClient.from(DemoAdapter().supabaseTableName));
+
+          expect(select.query, 'select=id,name,custom_age&name=not.is.null');
+        });
+
+        test('null value with shorthand Where constructor', () {
+          final query = Query.where('name', null);
+          final select = _buildTransformer<Demo>(query)
+              .select(_supabaseClient.from(DemoAdapter().supabaseTableName));
+
+          expect(select.query, 'select=id,name,custom_age&name=is.null');
+        });
+
         test('lt/gt/lte/gte', () {
           const query = Query(
             where: [
